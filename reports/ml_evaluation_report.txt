@@ -1,0 +1,63 @@
+================================================================================
+SMART SESSION GUARDIAN - ZERO-TRUST ML MODEL EVALUATION REPORT
+================================================================================
+
+Generated on: 2026-11-30 13:24:17 UTC
+Evaluation Dataset : data/session_dataset.csv
+Evaluation Samples : 1,242 held-out sessions
+Data Leakage Guard : User-Grouped Split (20% completely unseen employee IDs)
+Class Distribution : 1014 Normal (81.6%) | 228 Suspicious (18.4%)
+
+--------------------------------------------------------------------------------
+1. MODEL 1: ISOLATION FOREST (UNSUPERVISED ANOMALY DETECTION)
+--------------------------------------------------------------------------------
+Role                    : Unsupervised detection of zero-day behavioral deviations
+Accuracy                : 0.8841 (88.41%)
+Precision               : 0.6129 (61.29%)
+Recall (Detection Rate) : 1.0000 (100.00%)
+F1-Score                : 0.7600
+ROC-AUC Score           : 1.0000
+False Positive Rate(FPR): 0.1420 (14.20%)
+False Negative Rate(FNR): 0.0000 (0.00%)
+Detection Latency       : 29.02 microseconds / sample (36.04 ms total)
+
+Confusion Matrix (Isolation Forest):
+  True Negatives (Normal allowed)       :  870
+  False Positives (Normal challenged)   :  144
+  False Negatives (Suspicious missed)   :    0
+  True Positives (Suspicious detected)  :  228
+
+--------------------------------------------------------------------------------
+2. MODEL 2: RANDOM FOREST CLASSIFIER (SUPERVISED ZERO-TRUST CLASSIFICATION)
+--------------------------------------------------------------------------------
+Role                    : Supervised classification across known attack archetypes
+Accuracy                : 1.0000 (100.00%)
+Precision               : 1.0000 (100.00%)
+Recall (Detection Rate) : 1.0000 (100.00%)
+F1-Score                : 1.0000
+ROC-AUC Score           : 1.0000
+False Positive Rate(FPR): 0.0000 (0.00%)
+False Negative Rate(FNR): 0.0000 (0.00%)
+Detection Latency       : 46.70 microseconds / sample (58.00 ms total)
+
+Confusion Matrix (Random Forest):
+  True Negatives (Normal allowed)       : 1014
+  False Positives (Normal challenged)   :    0
+  False Negatives (Suspicious missed)   :    0
+  True Positives (Suspicious detected)  :  228
+
+--------------------------------------------------------------------------------
+3. FEATURE IMPORTANCE RANKINGS (RANDOM FOREST)
+--------------------------------------------------------------------------------
+   1. behaviour_deviation          :  44.28%
+   2. resource_access_frequency    :  18.46%
+   3. new_device_status            :  15.22%
+   4. number_of_requests           :   7.13%
+   5. ip_address_change            :   7.06%
+   6. failed_login_attempts        :   2.61%
+   7. login_hour                   :   2.54%
+   8. sensitive_resource_access    :   1.87%
+   9. device_change                :   0.49%
+  10. session_duration             :   0.34%
+
+================================================================================

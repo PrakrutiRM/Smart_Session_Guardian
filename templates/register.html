@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Employee Enrollment | Smart Session Guardian{% endblock %}
+
+{% block content %}
+<div style="max-width: 520px; margin: 2.5rem auto;">
+    <div class="cyber-card" style="padding: 2.25rem;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <div style="display: inline-flex; width: 56px; height: 56px; background: linear-gradient(135deg, var(--accent-indigo), var(--accent-blue)); border-radius: 12px; align-items: center; justify-content: center; box-shadow: 0 0 24px rgba(99, 102, 241, 0.4); margin-bottom: 1rem;">
+                <span style="font-size: 1.8rem;">&#x1F464;</span>
+            </div>
+            <h1 style="font-size: 1.6rem; font-weight: 700; color: #fff;">Employee Enrollment</h1>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.35rem;">
+                Register employee account & enroll initial trusted workstation
+            </p>
+        </div>
+
+        <form action="{{ url_for('auth.register') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label class="form-label" for="full_name">Full Legal Name</label>
+                <input type="text" id="full_name" name="full_name" class="form-control" placeholder="Sarah Connor" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="email">Corporate Email Address</label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="sarah.connor@guardian.cloud" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="department">Assigned Department</label>
+                <select id="department" name="department" class="form-control">
+                    <option value="Cloud Engineering">Cloud Engineering & DevOps</option>
+                    <option value="Cybersecurity Ops">Cybersecurity & SOC Ops</option>
+                    <option value="Finance & Audit">Finance & Internal Audit</option>
+                    <option value="Executive Management">Executive Management</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="device_name">Initial Trusted Device Nickname</label>
+                <input type="text" id="device_name" name="device_name" class="form-control" placeholder="e.g. Work Lenovo ThinkPad X1" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="password">Cryptographic Master Password</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="Minimum 8 characters" minlength="8" required>
+            </div>
+
+            <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.85rem; margin-bottom: 1.5rem; font-size: 0.8rem; color: var(--text-secondary);">
+                <strong style="color: var(--accent-cyan);">&#x1F6E1; Zero-Trust Device Enrolment:</strong>
+                Your browser's client hardware hash will be securely associated with your account as an approved baseline device.
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.85rem; font-size: 1rem;">
+                Complete Enrollment & Enroll Device &rarr;
+            </button>
+        </form>
+
+        <div style="margin-top: 1.5rem; text-align: center; font-size: 0.85rem; color: var(--text-secondary);">
+            Already enrolled? <a href="{{ url_for('auth.login') }}" style="color: var(--accent-cyan); text-decoration: none; font-weight: 600;">Sign in to Portal</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

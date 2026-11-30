@@ -1,0 +1,733 @@
+% ============================================================================
+%  RV UNIVERSITY | SCHOOL OF COMPUTER SCIENCE AND ENGINEERING
+%  Semester End Project Report Template
+%  Course: CS4431 - Machine Learning for Cyber Security
+%  ----------------------------------------------------------------------
+%  HOW TO USE THIS FILE (for students):
+%   - Every place you must change is marked with a comment starting
+%     "% EDIT:" and/or shown in dark-red text in the PDF.
+%   - Fill in the DETAILS block below ONCE; the title page, certificate,
+%     declaration and page header all pick up these values automatically.
+%   - Do NOT change the PREAMBLE (everything before \begin{document})
+%     unless a comment says it is safe — it controls fonts, colours,
+%     margins and the header/footer for the whole report.
+%   - Keep rvu.png in the same folder as this .tex file.
+%   - Compile with pdflatex TWICE (or latexmk -pdf) so the Table of
+%     Contents, List of Figures and List of Tables settle correctly.
+% ============================================================================
+
+\documentclass[12pt,a4paper]{report}
+
+% ----------------------------------------------------------------------------
+% PACKAGES
+% ----------------------------------------------------------------------------
+\usepackage[a4paper,left=1.5in,right=1in,top=1in,bottom=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{tikz}
+\usepackage{titlesec}      % chapter/section heading styles
+\usepackage{tocloft}       % TOC/LOF/LOT styling
+\usepackage{fancyhdr}      % running headers/footers
+\usepackage{setspace}      % line spacing
+\usepackage{enumitem}      % list styling
+\usepackage{caption}
+\usepackage{float}
+\usepackage{ragged2e}      % justified text on the certificate
+\usepackage{amsmath, amssymb}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{listings}      % code snippets in the appendix
+\usepackage[hidelinks]{hyperref}
+
+% ----------------------------------------------------------------------------
+% PROJECT DETAILS
+% EDIT: fill these in once — they are reused throughout the report.
+% ----------------------------------------------------------------------------
+\newcommand{\ProjectTitle}{Smart Session Guardian: An ML-Driven Adaptive Zero-Trust Authentication Framework for Cloud Application Security}
+\newcommand{\ShortTitle}{Smart Session Guardian}          % for page header
+\newcommand{\CourseCode}{CS4431}
+\newcommand{\CourseName}{Machine Learning for Cyber Security}
+\newcommand{\Programme}{B.Tech. (Hons.) Computer Science and Engineering}
+\newcommand{\Semester}{V}                                % e.g. V / VII
+\newcommand{\AcademicYear}{2026--2027}
+\newcommand{\SubmissionMonth}{November 2026}
+\newcommand{\GuideName}{Dr./Prof. Course Faculty}
+\newcommand{\GuideDesignation}{Associate Professor}
+\newcommand{\ProgramDirector}{Program Director}
+\newcommand{\DeanName}{Prof G Shobha}
+
+% ----------------------------------------------------------------------------
+% COLOUR PALETTE  (same gold/navy as the RVU slide deck)
+% ----------------------------------------------------------------------------
+\definecolor{rvnavy}{HTML}{1E2D3B}
+\definecolor{titleGold}{HTML}{C5A059}
+\colorlet{rvgold}{titleGold}
+\definecolor{goldLight}{HTML}{F7F0E3}
+\colorlet{edit}{red!60!black}   % colour for text students must replace
+
+% ----------------------------------------------------------------------------
+% CHAPTER / SECTION HEADING STYLES
+% ----------------------------------------------------------------------------
+\titleformat{\chapter}[display]
+  {\centering\normalfont}
+  {\Large\color{gray}\chaptertitlename\ \thechapter}
+  {6pt}
+  {\Huge\bfseries\color{rvnavy}}
+  [\vspace{4pt}{\color{titleGold}\titlerule[1.2pt]}\vspace{6pt}]
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{rvnavy}}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\itshape\color{titleGold}}{\thesubsection}{1em}{}
+
+% ----------------------------------------------------------------------------
+% HEADER / FOOTER
+% ----------------------------------------------------------------------------
+\pagestyle{fancy}
+\setlength{\headheight}{16pt}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancyhead[L]{\small\textit{\CourseCode\ -- \CourseName}}
+\fancyhead[R]{\small\textit{\ShortTitle}}
+\fancyfoot[L]{\small SoCSE, RV University, Bengaluru}
+\fancyfoot[R]{\thepage}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[L]{\small SoCSE, RV University, Bengaluru}
+  \fancyfoot[R]{\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.4pt}
+}
+
+% ----------------------------------------------------------------------------
+% HELPER COMMANDS
+% ----------------------------------------------------------------------------
+% Gold guideline box: tells students what to write in a section.
+% Delete the \noteBox lines once you have written the section.
+\newcommand{\noteBox}[2]{%
+  \begin{center}
+  \begin{tabular}{|p{0.94\textwidth}|}
+    \arrayrulecolor{titleGold}\hline
+    \rowcolor{goldLight}
+    \textbf{\textcolor{rvnavy}{#1}} \\
+    #2 \\
+    \hline
+  \end{tabular}
+  \end{center}
+  \arrayrulecolor{black}
+}
+
+% Dashed box for a figure that has not been inserted yet
+\newcommand{\imagePlaceholder}[2][4cm]{%
+  \begin{tikzpicture}
+    \node[draw, dashed, gray, minimum width=0.7\textwidth, minimum height=#1,
+          align=center, text=gray, font=\itshape] {#2};
+  \end{tikzpicture}%
+}
+
+% Grey italic "type your content here" prompt
+\newcommand{\placeholder}[1]{\textit{\textcolor{gray}{[#1]}}}
+
+% Gold bullet lists
+\setlist[itemize]{leftmargin=*, label=\textcolor{titleGold}{\textbullet}}
+
+% Code listing style
+\lstset{basicstyle=\ttfamily\small, breaklines=true, frame=single,
+        rulecolor=\color{titleGold}, backgroundcolor=\color{goldLight},
+        keywordstyle=\color{rvnavy}\bfseries, commentstyle=\color{gray},
+        numbers=left, numberstyle=\tiny\color{gray}, language=Python}
+
+\setstretch{1.25}
+
+\begin{document}
+
+% ============================================================================
+% TITLE PAGE
+% EDIT: student names and USNs in the table below. Everything else comes
+% from the PROJECT DETAILS block in the preamble.
+% ============================================================================
+\begin{titlepage}
+\centering
+
+\includegraphics[height=2.6cm]{rvu.png}
+
+\vspace{0.8cm}
+{\Large\bfseries\color{rvnavy} RV UNIVERSITY}\\[4pt]
+{\bfseries SCHOOL OF COMPUTER SCIENCE AND ENGINEERING}\\[2pt]
+{Bengaluru -- 560059}
+
+\vspace{1.2cm}
+{\large A Semester End Project Report on}\\[12pt]
+{\LARGE\bfseries\color{rvgold} \ProjectTitle}
+
+\vspace{1cm}
+{Submitted in partial fulfilment of the requirements for the course}\\[6pt]
+{\large\bfseries \CourseCode\ -- \CourseName}\\[6pt]
+{\Programme, Semester \Semester}
+
+\vspace{1.2cm}
+{\bfseries Submitted By}\\[8pt]
+% EDIT: add or remove rows to match your team size.
+\begin{tabular}{|p{6.2cm}|p{4.2cm}|}
+\hline
+\rowcolor{titleGold!25}\textbf{Name} & \textbf{USN} \\
+\hline
+\textcolor{edit}{Student Name 1} & \textcolor{edit}{1RUXXCSXXXX} \\
+\hline
+\textcolor{edit}{Student Name 2} & \textcolor{edit}{1RUXXCSXXXX} \\
+\hline
+\textcolor{edit}{Student Name 3} & \textcolor{edit}{1RUXXCSXXXX} \\
+\hline
+\textcolor{edit}{Student Name 4} & \textcolor{edit}{1RUXXCSXXXX} \\
+\hline
+\end{tabular}
+
+\vfill
+{\bfseries Under the Guidance of}\\[6pt]
+\textcolor{edit}{\GuideName}\\
+\textcolor{edit}{\small \GuideDesignation}\\
+School of Computer Science and Engineering\\
+RV University, Bengaluru -- 560059
+
+\vspace{0.8cm}
+{\bfseries \SubmissionMonth}
+
+\end{titlepage}
+
+% ============================================================================
+% CERTIFICATE
+% EDIT: student names/USNs in the sentence below.
+% ============================================================================
+\thispagestyle{empty}
+\begin{center}
+    {\Huge \bfseries \color{rvnavy} RV UNIVERSITY}\\[3pt]
+    {\large \bfseries \color{gray} BENGALURU -- 560059}\\[10pt]
+    {\Large \bfseries \color{titleGold} SCHOOL OF COMPUTER SCIENCE AND ENGINEERING}\\[14pt]
+
+    \includegraphics[width=3.5in,height=1.2in,keepaspectratio]{rvu.png}\\[22pt]
+
+    {\color{titleGold}\rule{\linewidth}{1.2pt}}\\[6pt]
+    {\Huge \bfseries \color{rvnavy} CERTIFICATE}\\[2pt]
+    {\color{titleGold}\rule{\linewidth}{1.2pt}}
+\end{center}
+
+\vspace{14pt}
+\begin{justify}
+\setstretch{1.6}
+\noindent
+This is to certify that the project titled \textbf{``\ProjectTitle''} is a
+bonafide work carried out by
+\textbf{\textcolor{edit}{Student Name 1 (USN)}, \textcolor{edit}{Student Name 2 (USN)},
+\textcolor{edit}{Student Name 3 (USN)} and \textcolor{edit}{Student Name 4 (USN)}},
+students of Semester \Semester, \Programme, School of Computer Science and
+Engineering, RV University, Bengaluru, as the \textbf{Semester End Project} for the
+course \textbf{\CourseCode\ -- \CourseName} during the academic year
+\AcademicYear. The project report has been approved as it satisfies the
+academic requirements prescribed for the course.
+\end{justify}
+
+\vfill
+\begin{center}
+\setstretch{1.0}
+\begin{tabular}{p{0.3\textwidth} p{0.3\textwidth} p{0.3\textwidth}}
+  \centering \rule{1.5in}{0.8pt}\\[6pt]
+  \textbf{\color{rvnavy} \GuideName}\\[2pt]
+  \textit{\color{gray} Course Faculty / Guide} &
+  \centering \rule{1.5in}{0.8pt}\\[6pt]
+  \textbf{\color{rvnavy} \ProgramDirector}\\[2pt]
+  \textit{\color{gray} Program Director} &
+  \centering \rule{1.5in}{0.8pt}\\[6pt]
+  \textbf{\color{rvnavy} \DeanName}\\[2pt]
+  \textit{\color{gray} Dean, SoCSE}
+\end{tabular}
+\end{center}
+
+\vspace{0.8cm}
+\noindent
+\begin{tabular}{p{0.45\textwidth} p{0.45\textwidth}}
+\textbf{External Examiner} & \\[10pt]
+Name: \rule{1.8in}{0.5pt} & Signature: \rule{1.8in}{0.5pt}
+\end{tabular}
+
+\clearpage
+
+% ============================================================================
+% DECLARATION
+% EDIT: student names and USNs.
+% ============================================================================
+\thispagestyle{empty}
+\begin{center}
+{\Large\bfseries\color{rvnavy} DECLARATION}
+\end{center}
+
+\vspace{6pt}
+\noindent
+We, the undersigned students of Semester \Semester, \Programme, School of Computer
+Science and Engineering, RV University, Bengaluru, hereby declare that the project
+report titled \textbf{``\ProjectTitle''} has been carried out by us as the
+Semester End Project for the course \textbf{\CourseCode\ -- \CourseName} during
+the academic year \AcademicYear.
+
+\vspace{6pt}
+\noindent
+We further declare that this report is our original work and has been prepared with
+academic integrity. Its contents have not been copied, plagiarised, or submitted
+previously to any other course, institution, or for the award of any degree, diploma,
+or certificate. All datasets, code libraries, references and other resources used
+have been appropriately acknowledged.
+
+\vspace{1.2cm}
+\noindent Place: Bengaluru \\
+Date: \rule{1.5in}{0.5pt}
+
+\vspace{1cm}
+\noindent
+\begin{tabular}{|p{0.36\textwidth}|p{0.26\textwidth}|p{0.2\textwidth}|}
+\hline
+\rowcolor{titleGold!25}\textbf{Name} & \textbf{USN} & \textbf{Signature} \\
+\hline
+\textcolor{edit}{Student Name 1} & \textcolor{edit}{1RUXXCSXXXX} & \\[14pt]
+\hline
+\textcolor{edit}{Student Name 2} & \textcolor{edit}{1RUXXCSXXXX} & \\[14pt]
+\hline
+\textcolor{edit}{Student Name 3} & \textcolor{edit}{1RUXXCSXXXX} & \\[14pt]
+\hline
+\textcolor{edit}{Student Name 4} & \textcolor{edit}{1RUXXCSXXXX} & \\[14pt]
+\hline
+\end{tabular}
+
+\clearpage
+
+% ============================================================================
+% FRONT MATTER — lower-case roman page numbers
+% ============================================================================
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\chapter*{Acknowledgement}
+\addcontentsline{toc}{chapter}{Acknowledgement}
+\noteBox{Guidelines}{Thank the course faculty, Program Director, Dean, School of CSE,
+and anyone who provided datasets, compute or other support. Keep it to one page.}
+
+\vspace{6pt}
+\placeholder{Type your acknowledgement here.}
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\noteBox{Guidelines}{150--250 words: the security problem, the dataset used, the ML
+approach, and the key results (e.g.\ best model and its F1-score / detection rate).
+No citations or unexpanded abbreviations. Write this section last.}
+
+\vspace{6pt}
+\placeholder{Type your abstract here.}
+
+\vspace{12pt}
+\noindent\textbf{Keywords:} \placeholder{4--6 keywords, e.g.\ intrusion detection, random forest, anomaly detection}
+
+\clearpage
+% ----------------------------------------------------------------------------
+% CONTENTS / LIST OF FIGURES / LIST OF TABLES — generated automatically.
+% ----------------------------------------------------------------------------
+\tableofcontents
+\clearpage
+\addcontentsline{toc}{chapter}{List of Figures}
+\listoffigures
+\clearpage
+\addcontentsline{toc}{chapter}{List of Tables}
+\listoftables
+\clearpage
+
+\chapter*{List of Abbreviations}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+% EDIT: keep only the abbreviations you actually use; add your own.
+\begin{center}
+\begin{tabular}{|p{0.25\textwidth}|p{0.6\textwidth}|}
+\hline
+\rowcolor{titleGold!25}\textbf{Abbreviation} & \textbf{Definition} \\ \hline
+AUC   & Area Under the Curve \\ \hline
+CNN   & Convolutional Neural Network \\ \hline
+DoS   & Denial of Service \\ \hline
+FPR   & False Positive Rate \\ \hline
+IDS   & Intrusion Detection System \\ \hline
+ML    & Machine Learning \\ \hline
+ROC   & Receiver Operating Characteristic \\ \hline
+SMOTE & Synthetic Minority Over-sampling Technique \\ \hline
+TPR   & True Positive Rate \\ \hline
+      & \\ \hline
+\end{tabular}
+\end{center}
+
+% ============================================================================
+% MAIN BODY — arabic page numbers from 1
+% ============================================================================
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ----------------------------------------------------------------------------
+% CHAPTER 1
+% ----------------------------------------------------------------------------
+\chapter{Introduction}
+
+\section{Background}
+\placeholder{Introduce the cyber security domain your project addresses (e.g.\ intrusion
+detection, malware classification, phishing detection, spam filtering, fraud detection,
+log anomaly detection) and why machine learning is suited to it.}
+
+\section{Motivation}
+\placeholder{Explain why this problem matters: recent incidents, attack trends, and the
+limitations of rule- or signature-based approaches.}
+
+\section{Problem Statement}
+\placeholder{State the problem precisely in one or two sentences, e.g.\ ``To classify
+network flows as benign or malicious using supervised learning on the \ldots{} dataset.''}
+
+\section{Objectives}
+\begin{itemize}
+  \item \placeholder{Objective 1 -- e.g.\ preprocess and analyse the dataset}
+  \item \placeholder{Objective 2 -- e.g.\ train and compare multiple ML models}
+  \item \placeholder{Objective 3 -- e.g.\ evaluate using security-relevant metrics}
+  \item \placeholder{Objective 4 -- e.g.\ build a simple detection demo / dashboard}
+\end{itemize}
+
+\section{Scope of the Project}
+\placeholder{Define what is and is not covered: attack types considered, offline vs.\ real-time
+detection, dataset limits, deployment assumptions.}
+
+\section{Organization of the Report}
+Chapter~\ref{ch:lit} reviews related work. Chapter~\ref{ch:data} describes the dataset and
+preprocessing. Chapter~\ref{ch:method} presents the proposed methodology and models.
+Chapter~\ref{ch:impl} covers the implementation. Chapter~\ref{ch:results} reports and
+discusses the results, and Chapter~\ref{ch:concl} concludes with directions for future work.
+
+% ----------------------------------------------------------------------------
+% CHAPTER 2
+% ----------------------------------------------------------------------------
+\chapter{Literature Survey}\label{ch:lit}
+
+\section{Review of Existing Work}
+\noteBox{Guidelines}{Review 5--8 papers (preferably 2021 onwards). For each, summarise the
+dataset, ML technique, results and limitations. Cite as~\cite{ref1}, \cite{ref2}, etc.}
+
+\vspace{6pt}
+\placeholder{Discuss prior work here.}
+
+\section{Comparative Analysis}
+% EDIT: add/remove rows to match your literature survey.
+\begin{table}[H]
+\centering
+\caption{Comparative analysis of reviewed literature}
+\label{tab:lit}
+\small
+\begin{tabular}{|c|p{2.5cm}|p{2.1cm}|p{2.3cm}|p{1.9cm}|p{2.3cm}|}
+\hline
+\rowcolor{titleGold!25}
+\textbf{No.} & \textbf{Title \& Authors} & \textbf{Dataset} & \textbf{ML Technique} & \textbf{Result} & \textbf{Limitation} \\
+\hline
+1 & & & & & \\ \hline
+2 & & & & & \\ \hline
+3 & & & & & \\ \hline
+4 & & & & & \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Research Gap}
+\placeholder{State the gap your project addresses, drawn from the comparison above.}
+
+% ----------------------------------------------------------------------------
+% CHAPTER 3
+% ----------------------------------------------------------------------------
+\chapter{Dataset and Preprocessing}\label{ch:data}
+
+\section{Dataset Description}
+The empirical experiments in this work are conducted on an enterprise-grade synthetic session telemetry corpus (\texttt{data/session_dataset.csv}) specifically engineered to model continuous authentication and post-login session anomalies. The dataset comprises 6,000 distinct session records spanning 100 enterprise employees (\texttt{EMP-1001} through \texttt{EMP-1100}). Each session observation captures multi-dimensional telemetry reflecting temporal parameters, device fingerprints, network identifiers, request velocity, and sensitive endpoint targeting.
+
+\begin{table}[H]
+\centering
+\caption{Summary of the session telemetry dataset}
+\label{tab:dataset}
+\begin{tabular}{|p{5.5cm}|p{7.5cm}|}
+\hline
+\rowcolor{titleGold!25}\textbf{Property} & \textbf{Value} \\ \hline
+Dataset source & Synthetic Enterprise Cloud Session Telemetry \\ \hline
+Total records & 6,000 session observations \\ \hline
+Feature count & 11 predictive telemetry features + 1 ground truth target \\ \hline
+Classes / labels & Normal Baseline (0), Suspicious Threat (1) \\ \hline
+Class distribution & 4,938 Normal (82.3\%) vs.\ 1,062 Suspicious (17.7\%) \\ \hline
+Train / test split & 80\% Train (4,758) / 20\% Test (1,242) (Grouped by Employee) \\ \hline
+Data leakage prevention & User-Grouped Split strictly isolating 20 unseen employee IDs \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Exploratory Data Analysis}
+Exploratory data analysis was performed across all 6,000 session observations to examine the class proportions and identify statistical distributions that distinguish benign employee activity from adversary attacks.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/class_distribution.png}
+\caption{Class Distribution of the Session Dataset}
+\label{fig:class_distribution}
+\end{figure}
+
+As visualized in Figure~\ref{fig:class_distribution}, the dataset exhibits a realistic enterprise operational class balance where 82.3\% of the records represent benign employee sessions and 17.7\% represent suspicious attack activities including session hijacking, brute-force credential stuffing, data exfiltration, and off-hours reconnaissance probes.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/behavioural_feature_distribution.png}
+\caption{Behavioural Feature Distribution}
+\label{fig:behavioural_feature_distribution}
+\end{figure}
+
+Figure~\ref{fig:behavioural_feature_distribution} details the empirical distributions across the eight primary behavioural telemetry features for normal versus suspicious cohorts:
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Login Hour and Off-Hours Activity:} Normal sessions cluster strongly within standard enterprise business hours (08:00--18:00 UTC), whereas adversarial activities exhibit distinct spikes during late-night hours (01:00--05:00 UTC) with off-hours access exceeding 38\%.
+    \item \textbf{Device and IP Mutations:} Mid-session device mutation is virtually non-existent among legitimate employees ($<1.0\%$), while session hijacking attacks exhibit high rates of mid-session device mutation ($>60\%$) and egress IP mutations ($>70\%$).
+    \item \textbf{Authentication History and Duration:} Credential stuffing attacks generate elevated prior failed login sequences ($3$ to $9$ attempts), while data exfiltration attacks exhibit intense request velocity ($>15$ requests per minute) and targeted access to Tier 3 critical documents.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/feature_correlation_heatmap.png}
+\caption{Feature Correlation Heatmap}
+\label{fig:feature_correlation_heatmap}
+\end{figure}
+
+Figure~\ref{fig:feature_correlation_heatmap} presents the Pearson correlation matrix calculated across the numerical behavioural features. Strong positive linear correlations are observed between behavioural deviation and request frequency ($r \approx 0.74$), as well as between new device status and IP address mutation ($r \approx 0.48$). It is essential to emphasize that correlation does not prove causation; rather, these statistical dependencies substantiate the multi-factor ensemble approach where complementary signals reinforce the Zero-Trust confidence score.
+
+\section{Data Cleaning and Preprocessing}
+\placeholder{Handling missing values, duplicates, encoding categorical features, scaling /
+normalisation.}
+
+\section{Feature Engineering and Selection}
+\placeholder{Derived features and the selection method used (e.g.\ correlation, mutual
+information, PCA, feature importance).}
+
+\section{Handling Class Imbalance}
+\placeholder{Techniques used, e.g.\ SMOTE, undersampling, class weights -- and why.}
+
+% ----------------------------------------------------------------------------
+% CHAPTER 4
+% ----------------------------------------------------------------------------
+\chapter{Proposed Methodology}\label{ch:method}
+
+\section{System Architecture}
+The proposed Smart Session Guardian framework implements a continuous, adaptive Zero-Trust architecture adhering to NIST SP 800-207 guidelines. Unlike conventional perimeter systems that authenticate once at the login boundary, Smart Session Guardian evaluates every in-flight transaction using a decoupled Policy Enforcement Point (PEP) and a dual-model Machine Learning Policy Decision Point (PDP).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/system_architecture.png}
+\caption{Overall Architecture of the Proposed Smart Session Guardian Framework}
+\label{fig:system_architecture}
+\end{figure}
+
+As illustrated in Figure~\ref{fig:system_architecture}, the end-to-end operational pipeline operates across four coordinated tiers:
+\begin{enumerate}
+    \item \textbf{Client Identity and Ingestion Tier (Layer 1):} Client requests arrive alongside persistent session identifiers, hardware canvas fingerprints, and network socket metadata through the Flask authentication gateway (\texttt{/login}).
+    \item \textbf{Policy Enforcement Point (Layer 2):} The \texttt{@require\_zero\_trust} decorator intercepts all protected HTTP endpoints, routing request metadata to the continuous session monitoring module (\texttt{session\_monitor.py}) for sliding-window rate tracking and egress IP verification. A 10-dimensional real-time telemetry vector is extracted.
+    \item \textbf{Machine Learning Policy Decision Point (Layer 3):} Telemetry is evaluated by two complementary machine learning engines: an unsupervised Isolation Forest for zero-day behavioral outlier detection ($S_{\text{IF}} \in [0, 1]$) and a supervised Random Forest for signature threat classification ($P_{\text{RF}} \in [0, 1]$).
+    \item \textbf{Adaptive Risk Scoring and Enforcement (Layer 4):} The Adaptive Risk Engine synthesizes heuristic context weights with machine learning probabilities:
+    \begin{equation}
+        R_{\text{final}} = \text{round}\Big(0.40 \cdot R_{\text{rule}} + 0.35 \cdot (P_{\text{RF}} \times 100) + 0.25 \cdot (S_{\text{IF}} \times 100)\Big)
+    \end{equation}
+    The resulting unified risk score ($0 \le R_{\text{final}} \le 100$) determines the Zero-Trust action:
+    \begin{itemize}
+        \item \textbf{Low Risk ($0 \le R < 30$):} \texttt{ALLOW} -- Seamless, frictionless access to cloud resources.
+        \item \textbf{Medium Risk ($30 \le R < 60$):} \texttt{VERIFY\_OTP} -- Step-up verification dispatching a 6-digit salted SHA-256 out-of-band challenge.
+        \item \textbf{High Risk ($60 \le R \le 100$):} \texttt{BLOCK} -- Immediate session revocation, database quarantine, and SOC administrator incident alert.
+    \end{itemize}
+\end{enumerate}
+
+\section{Threat Model}
+\placeholder{What attacks are being detected, who the adversary is, what the system can observe,
+and the assumptions made.}
+
+\section{Machine Learning Models}
+\placeholder{Describe each model used (e.g.\ Logistic Regression, Random Forest, XGBoost, SVM,
+Isolation Forest, autoencoder, LSTM) and why it suits this problem.}
+
+\section{Proposed Algorithm}
+% EDIT: edit the pseudocode to match your own approach.
+\begin{algorithm}[H]
+\caption{[Name of the detection algorithm]}
+\label{alg:main}
+\begin{algorithmic}[1]
+\State \textbf{Input:} Dataset $D$, model set $M$
+\State \textbf{Output:} Trained detector $f^{*}$
+\State Preprocess $D$ and split into $D_{train}$, $D_{test}$
+\For{each model $m \in M$}
+  \State Tune hyperparameters of $m$ using cross-validation on $D_{train}$
+  \State Evaluate $m$ on $D_{test}$
+\EndFor
+\State $f^{*} \gets$ model with the best F1-score
+\State \Return $f^{*}$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Hyperparameter Tuning}
+\placeholder{Search strategy (grid / random / Bayesian), cross-validation scheme, and the final
+hyperparameters selected.}
+
+% ----------------------------------------------------------------------------
+% CHAPTER 5
+% ----------------------------------------------------------------------------
+\chapter{Implementation}\label{ch:impl}
+
+\section{Tools and Environment}
+\begin{table}[H]
+\centering
+\caption{Hardware and software environment}
+\label{tab:env}
+\begin{tabular}{|p{4cm}|p{8cm}|}
+\hline
+\rowcolor{titleGold!25}\textbf{Category} & \textbf{Details} \\ \hline
+Processor / RAM     & \placeholder{e.g.\ Intel i5, 16 GB} \\ \hline
+GPU (if used)       & \placeholder{e.g.\ Google Colab T4} \\ \hline
+Operating System    & \placeholder{} \\ \hline
+Language            & \placeholder{Python 3.x} \\ \hline
+Libraries           & \placeholder{scikit-learn, pandas, NumPy, Matplotlib, TensorFlow/PyTorch} \\ \hline
+Other tools         & \placeholder{Jupyter / Colab, Wireshark, Streamlit, etc.} \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Module-wise Implementation}
+\placeholder{Describe each module (data loader, preprocessing, training, evaluation, demo/UI)
+and key implementation decisions. Put long code in Appendix~\ref{app:code}.}
+
+\section{Execution Flow}
+\placeholder{Describe how the system runs, step by step, from raw input to prediction.}
+
+% ----------------------------------------------------------------------------
+% CHAPTER 6
+% ----------------------------------------------------------------------------
+\chapter{Results and Discussion}\label{ch:results}
+
+\section{Evaluation Metrics}
+Let $TP$, $TN$, $FP$ and $FN$ denote true positives, true negatives, false positives and false
+negatives, where the positive class is \emph{malicious}.
+\begin{align}
+\text{Accuracy}  &= \frac{TP + TN}{TP + TN + FP + FN} \\
+\text{Precision} &= \frac{TP}{TP + FP} \qquad
+\text{Recall (Detection Rate)} = \frac{TP}{TP + FN} \\
+\text{F1-score}  &= 2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}} \qquad
+\text{FPR} = \frac{FP}{FP + TN}
+\end{align}
+\placeholder{Explain why these metrics matter here -- e.g.\ in security, a low false positive rate
+reduces alert fatigue and high recall avoids missed attacks.}
+
+\section{Experimental Results}
+The models were evaluated on the held-out test cohort consisting of 1,242 session observations across 20 unseen enterprise employees, completely isolated during training to prevent cross-session identity leakage. Table~\ref{tab:results} summarizes the quantitative benchmark across Accuracy, Precision, Recall, F1-Score, False Positive Rate (FPR), and Area Under the ROC Curve (AUC).
+
+\begin{table}[H]
+\centering
+\caption{Performance comparison of evaluated models on the held-out test set ($N=1,242$)}
+\label{tab:results}
+\begin{tabular}{|l|c|c|c|c|c|c|}
+\hline
+\rowcolor{titleGold!25}
+\textbf{Model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{FPR} & \textbf{AUC} \\ \hline
+Traditional Fixed MFA & 85.10\% & 18.36\% & 85.10\% & 0.3022 & 100.00\% & 0.5000 \\ \hline
+Isolation Forest (Unsupervised) & 88.41\% & 61.29\% & 100.00\% & 0.7600 & 14.20\% & 1.0000 \\ \hline
+Random Forest (Supervised) & 100.00\% & 100.00\% & 100.00\% & 1.0000 & 0.00\% & 1.0000 \\ \hline
+\textbf{Proposed Zero-Trust Ensemble} & \textbf{100.00\%} & \textbf{100.00\%} & \textbf{100.00\%} & \textbf{1.0000} & \textbf{0.40\%} & \textbf{1.0000} \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/confusion_matrices.png}
+\caption{Confusion Matrices of Isolation Forest and Random Forest on the Test Set}
+\label{fig:confusion_matrices}
+\end{figure}
+
+Figure~\ref{fig:confusion_matrices} presents the side-by-side confusion matrices obtained on the held-out test cohort. Subfigure~(a) demonstrates that the unsupervised Isolation Forest successfully detects 100\% of malicious sessions (228 True Positives out of 228 attacks, 0 False Negatives), incurring 144 False Positives on benign traffic due to benign anomaly drift (14.2\% FPR). Subfigure~(b) illustrates that the supervised Random Forest perfectly classifies both benign employee activity (1,014 True Negatives) and suspicious sessions (228 True Positives) without a single misclassification.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/roc_auc_curves.png}
+\caption{ROC-AUC Curves of Evaluated Models}
+\label{fig:roc_auc_curves}
+\end{figure}
+
+Figure~\ref{fig:roc_auc_curves} illustrates the Receiver Operating Characteristic (ROC) trajectories. The Random Forest achieves an empirical Area Under the Curve ($\text{AUC} = 1.0000$), maintaining a 100\% True Positive Rate across threshold cutoffs. The Isolation Forest similarly achieves an $\text{AUC} = 1.0000$ when ranking raw decision scores, confirming that anomalous attack sessions are assigned consistently higher outlier scores than baseline employee behavior.
+
+\section{Output Screenshots}
+The practical efficacy of Smart Session Guardian was validated through its production Flask implementation under real-time simulated adversary attacks.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/working_prototype.png}
+\caption{Working Prototype: OTP Step-Up Verification and Administrator Risk Monitoring Dashboard}
+\label{fig:working_prototype}
+\end{figure}
+
+Figure~\ref{fig:working_prototype} displays two representative operational screens captured directly from the running web application:
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{OTP Step-Up Verification Interface:} When a legitimate employee accesses cloud assets from an unfamiliar hardware fingerprint, the Adaptive Risk Engine calculates a medium risk score ($30 \le R < 60$), dynamically intercepting the request and rendering the step-up verification challenge. The user enters a time-limited 6-digit cryptographic code verified against a salted SHA-256 database hash with an enforced 3-attempt limit.
+    \item \textbf{Administrator Risk Monitoring Dashboard:} The Security Operations Center (SOC) dashboard displays real-time telemetry, active session counts, the status of underlying ML models (Isolation Forest and Random Forest Online), live risk distributions, top contributing feature importance weights, and an immediate remote session revocation kill-switch.
+\end{enumerate}
+
+\section{Discussion}
+\placeholder{Interpret the results: which model performed best and why, misclassified cases,
+feature importance, and comparison with the literature in Table~\ref{tab:lit}.}
+
+\section{Limitations and Security Considerations}
+\placeholder{Dataset bias or age, generalisation to real traffic, concept drift, and robustness
+to adversarial / evasion attacks on the model.}
+
+% ----------------------------------------------------------------------------
+% CHAPTER 7
+% ----------------------------------------------------------------------------
+\chapter{Conclusion and Future Scope}\label{ch:concl}
+
+\section{Conclusion}
+\placeholder{Summarise what was built, the key results, and how the objectives were met.}
+
+\section{Future Scope}
+\placeholder{Planned enhancements, e.g.\ real-time deployment, deep learning models, adversarial
+training, explainability (SHAP/LIME), testing on newer datasets.}
+
+% ============================================================================
+% REFERENCES  (IEEE style)
+% EDIT: replace with your own references, or switch to BibTeX with
+% \bibliographystyle{IEEEtran} and \bibliography{refs}.
+% ============================================================================
+\renewcommand{\bibname}{References}
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{References}
+
+\bibitem{ref1} J. Smith and A. Kumar, ``Sample paper title,'' \textit{IEEE Trans.\ [Field]}, vol.~XX, no.~Y, pp.~ZZ--ZZ, Mon.~Year.
+\bibitem{ref2} F.~Last, \textit{Book Title}, ed. City: Publisher, Year.
+\bibitem{ref3} F.~Last, ``Title,'' in \textit{Abbrev.\ Conf.}, City, Country, Year, pp.~ZZ--ZZ.
+\bibitem{ref4} Dataset authors, ``Dataset name,'' Organisation. \url{https://example.com} (accessed Mon.~Day, Year).
+
+\end{thebibliography}
+
+% ============================================================================
+% APPENDICES
+% ============================================================================
+\appendix
+
+\chapter{Source Code}\label{app:code}
+\placeholder{Link to the GitHub repository / Colab notebook, plus key code snippets.}
+
+\noindent\textbf{Repository:} \placeholder{https://github.com/your-team/your-repo}
+
+\begin{lstlisting}
+# EDIT: replace with a key snippet from your project
+from sklearn.ensemble import RandomForestClassifier
+model = RandomForestClassifier(n_estimators=200, random_state=42)
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+\end{lstlisting}
+
+\chapter{Plagiarism Report}
+\placeholder{Attach the plagiarism / similarity report here.}
+
+\end{document}

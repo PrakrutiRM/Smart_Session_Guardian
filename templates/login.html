@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Authentication Gateway | Smart Session Guardian{% endblock %}
+
+{% block content %}
+<div style="max-width: 480px; margin: 3rem auto;">
+    <div class="cyber-card" style="padding: 2.25rem;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <div style="display: inline-flex; width: 56px; height: 56px; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); border-radius: 12px; align-items: center; justify-content: center; box-shadow: 0 0 24px rgba(6, 182, 212, 0.4); margin-bottom: 1rem;">
+                <span style="font-size: 1.8rem;">&#x1F512;</span>
+            </div>
+            <h1 style="font-size: 1.6rem; font-weight: 700; color: #fff;">Identity & Risk Gateway</h1>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.35rem;">
+                Zero-Trust Continuous Session Verification
+            </p>
+        </div>
+
+        <form action="{{ url_for('auth.login') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="device_fingerprint" class="device-fingerprint-field" value="">
+
+            <div class="form-group">
+                <label class="form-label" for="email">Corporate Email Address</label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="employee@guardian.cloud" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="password">Cryptographic Password</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="••••••••••••" required>
+            </div>
+
+            <div style="margin-bottom: 1.5rem; font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem;">
+                <span style="color: var(--accent-cyan);">&#x25C9;</span>
+                Client device telemetry & IP egress context will be validated.
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.85rem; font-size: 1rem;">
+                Authenticate Session &rarr;
+            </button>
+        </form>
+
+        <!-- Quick Demo Accounts -->
+        <div style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1.25rem;">
+            <div style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.75rem; text-align: center;">
+                Select Demo Credentials (One-Click Autofill)
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="fillCreds('admin@guardian.cloud', 'Admin@Guardian2026!')" style="justify-content: space-between;">
+                    <span><strong>SOC Administrator</strong> (Full Analytics)</span>
+                    <span class="code-pill">admin</span>
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="fillCreds('alice.chen@guardian.cloud', 'Alice@Guardian2026!')" style="justify-content: space-between;">
+                    <span><strong>Alice Chen</strong> (Lead DevOps)</span>
+                    <span class="code-pill">employee</span>
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="fillCreds('bob.miller@guardian.cloud', 'Bob@Guardian2026!')" style="justify-content: space-between;">
+                    <span><strong>Bob Miller</strong> (Financial Analyst)</span>
+                    <span class="code-pill">employee</span>
+                </button>
+            </div>
+        </div>
+
+        <div style="margin-top: 1.5rem; text-align: center; font-size: 0.85rem; color: var(--text-secondary);">
+            New employee? <a href="{{ url_for('auth.register') }}" style="color: var(--accent-cyan); text-decoration: none; font-weight: 600;">Enroll in Zero-Trust Inventory</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function fillCreds(email, pwd) {
+        document.getElementById('email').value = email;
+        document.getElementById('password').value = pwd;
+    }
+</script>
+{% endblock %}
+

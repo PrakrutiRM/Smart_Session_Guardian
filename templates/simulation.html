@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+
+{% block title %}Zero-Trust Attack Simulation Workbench | Smart Session Guardian{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-cyan); font-weight: 700;">
+            INTERACTIVE ZERO-TRUST TESTBED &bull; EXPLAINABLE RISK SIMULATION
+        </div>
+        <h1 style="font-size: 1.8rem; font-weight: 800; color: #fff; margin-top: 0.2rem;">
+            Security Scenario & Attack Simulator
+        </h1>
+        <p style="font-size: 0.9rem; color: var(--text-secondary);">
+            Execute simulated contextual anomalies and observe the Adaptive Risk Engine's real-time XAI reasoning.
+        </p>
+    </div>
+    <div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="clearSimHistory()">
+            &#x1F5D1; Reset Simulation Telemetry
+        </button>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+    <!-- Column 1: Scenarios Selector -->
+    <div class="cyber-card" style="margin-bottom: 0;">
+        <div class="card-header">
+            <h2 class="card-title">&#x1F504; Pre-Configured Test Scenarios (1–8)</h2>
+            <span class="code-pill">8 Standard Benchmarks</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 0.85rem; max-height: 600px; overflow-y: auto; padding-right: 0.5rem;">
+            {% for sc_id, sc in scenarios.items() %}
+                <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 1rem; display: flex; justify-content: space-between; align-items: center; transition: all 0.2s ease;">
+                    <div style="flex: 1; margin-right: 1rem;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                            <span class="code-pill" style="font-size: 0.7rem;">{{ sc.category }}</span>
+                            <strong style="color: #fff; font-size: 0.92rem;">{{ sc.title }}</strong>
+                        </div>
+                        <p style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.35;">{{ sc.description }}</p>
+                    </div>
+                    <div>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="runScenario('{{ sc_id }}')">
+                            Simulate &rarr;
+                        </button>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Column 2: Live Real-Time Evaluation Visualizer -->
+    <div class="cyber-card" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+            <div class="card-header">
+                <h2 class="card-title">&#x1F9E0; Explainable Zero-Trust Decision Engine (XAI)</h2>
+                <span id="eval-status-badge" class="badge-decision badge-allow">STANDBY</span>
+            </div>
+
+            <!-- Gauge & Decision -->
+            <div class="score-display" style="margin-top: 1rem;">
+                <div id="eval-meter" class="score-meter" style="border-color: var(--status-allow); color: var(--status-allow);">
+                    <span id="eval-score" class="score-number">0</span>
+                    <span class="score-max">/ 100 RISK</span>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">
+                        Zero-Trust Action Recommendation:
+                    </div>
+                    <div id="eval-action" style="font-weight: 600; font-size: 0.95rem; color: #fff; margin-top: 0.25rem;">
+                        Awaiting scenario execution. Select a scenario from the left or construct a custom payload below.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Natural Language Explanation Box -->
+            <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 1.1rem; margin-bottom: 1.25rem;">
+                <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--accent-cyan); font-weight: 700; letter-spacing: 0.05em; margin-bottom: 0.4rem;">
+                    Natural Language Reasoning:
+                </div>
+                <div id="eval-explanation" style="font-size: 0.85rem; color: var(--text-primary); line-height: 1.5;">
+                    Engine is idle. Ready to evaluate context.
+                </div>
+            </div>
+
+            <!-- Active Signals List -->
+            <div>
+                <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; margin-bottom: 0.45rem;">
+                    Detected Security Signals & Weights:
+                </div>
+                <div id="eval-signals-container">
+                    <div style="font-size: 0.8rem; color: var(--text-muted); font-style: italic;">
+                        No risk signals active.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="border-top: 1px solid var(--border-color); padding-top: 0.85rem; margin-top: 1.5rem; font-size: 0.78rem; color: var(--text-muted); display: flex; justify-content: space-between;">
+            <span>Simulated Telemetry Isolation: Active</span>
+            <span id="eval-timestamp">Timestamp: Idle</span>
+        </div>
+    </div>
+</div>
+
+<!-- Section 3: Custom Context Payload Builder -->
+<div class="cyber-card">
+    <div class="card-header">
+        <h2 class="card-title">&#x1F6E0; Custom Zero-Trust Telemetry Constructor</h2>
+        <span class="code-pill">Interactive Risk Lab</span>
+    </div>
+
+    <form id="custom-sim-form" onsubmit="runCustomSimulation(event)">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
+            <div class="form-group">
+                <label class="form-label">Device Known / Trusted?</label>
+                <select id="cust-device-known" class="form-control">
+                    <option value="1">Yes (Trusted Fingerprint)</option>
+                    <option value="0">No (Unfamiliar / Untrusted Device)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Mid-Session Device Changed?</label>
+                <select id="cust-device-changed" class="form-control">
+                    <option value="0">No (Stable Hardware)</option>
+                    <option value="1">Yes (Session Hijack Candidate)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Mid-Session IP Changed?</label>
+                <select id="cust-ip-changed" class="form-control">
+                    <option value="0">No (Static Subnet)</option>
+                    <option value="1">Yes (Anomalous Network Mutation)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Session Age (Minutes)</label>
+                <input type="number" id="cust-session-age" class="form-control" value="15" min="0" max="240">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Prior Failed Logins (15m window)</label>
+                <input type="number" id="cust-failed-logins" class="form-control" value="0" min="0" max="10">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Abnormal Request Burst?</label>
+                <select id="cust-request-burst" class="form-control">
+                    <option value="0">Normal Activity Velocity</option>
+                    <option value="1">High Request Burst (>7 in 10s)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Time of Access (Hour UTC)</label>
+                <select id="cust-hour" class="form-control">
+                    <option value="14">14:00 (Business Working Hours)</option>
+                    <option value="3">03:00 (Off-Hours Anomaly)</option>
+                    <option value="23">23:00 (Late Night)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Target Asset Sensitivity</label>
+                <select id="cust-sensitivity" class="form-control">
+                    <option value="LOW">LOW (General Guideline)</option>
+                    <option value="MEDIUM">MEDIUM (Internal Documents)</option>
+                    <option value="HIGH">HIGH (Financial Records)</option>
+                    <option value="CRITICAL">CRITICAL (K8s API & Vault Keys)</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            &#x26A1; Execute Custom Payload Evaluation
+        </button>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function updateVisualizer(evaluation, timestamp) {
+        const score = evaluation.risk_score;
+        const decision = evaluation.decision;
+
+        const meter = document.getElementById("eval-meter");
+        const scoreElem = document.getElementById("eval-score");
+        const badge = document.getElementById("eval-status-badge");
+        const actionElem = document.getElementById("eval-action");
+        const expElem = document.getElementById("eval-explanation");
+        const sigsContainer = document.getElementById("eval-signals-container");
+        const timeElem = document.getElementById("eval-timestamp");
+
+        scoreElem.textContent = score;
+        actionElem.textContent = evaluation.recommended_action;
+        expElem.textContent = evaluation.explanation;
+        timeElem.textContent = "Evaluated: " + (timestamp || new Date().toLocaleTimeString());
+
+        // Update colors based on decision
+        if (decision === "ALLOW") {
+            meter.style.borderColor = "var(--status-allow)";
+            meter.style.color = "var(--status-allow)";
+            badge.className = "badge-decision badge-allow";
+            badge.textContent = "ALLOW (SCORE " + score + ")";
+        } else if (decision === "VERIFY_OTP") {
+            meter.style.borderColor = "var(--status-verify)";
+            meter.style.color = "var(--status-verify)";
+            badge.className = "badge-decision badge-verify";
+            badge.textContent = "VERIFY_OTP (SCORE " + score + ")";
+        } else {
+            meter.style.borderColor = "var(--status-block)";
+            meter.style.color = "var(--status-block)";
+            badge.className = "badge-decision badge-block";
+            badge.textContent = "BLOCK (SCORE " + score + ")";
+        }
+
+        // Render signals
+        if (evaluation.signals && evaluation.signals.length > 0) {
+            let html = "";
+            evaluation.signals.forEach(s => {
+                html += `
+                    <div class="signal-item">
+                        <div class="signal-info">
+                            <span class="signal-name">${s.name}</span>
+                            <span class="signal-detail">${s.detail}</span>
+                        </div>
+                        <span class="signal-weight">+${s.weight}</span>
+                    </div>
+                `;
+            });
+            sigsContainer.innerHTML = html;
+        } else {
+            sigsContainer.innerHTML = '<div style="font-size: 0.8rem; color: #10b981;">No risk anomalies detected. Baseline security posture verified.</div>';
+        }
+    }
+
+    function runScenario(scenarioId) {
+        fetch("{{ url_for('simulation.run_simulation') }}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: JSON.stringify({ scenario_id: scenarioId })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                updateVisualizer(data.evaluation, data.evaluation.evaluated_at);
+            }
+        })
+        .catch(err => alert("Error running simulation: " + err));
+    }
+
+    function runCustomSimulation(e) {
+        e.preventDefault();
+        const payload = {
+            custom_params: {
+                device_known: document.getElementById("cust-device-known").value === "1",
+                device_changed: document.getElementById("cust-device-changed").value === "1",
+                ip_changed: document.getElementById("cust-ip-changed").value === "1",
+                session_age_minutes: parseFloat(document.getElementById("cust-session-age").value),
+                failed_logins: parseInt(document.getElementById("cust-failed-logins").value),
+                request_burst: document.getElementById("cust-request-burst").value === "1",
+                hour: parseInt(document.getElementById("cust-hour").value),
+                sensitivity: document.getElementById("cust-sensitivity").value
+            }
+        };
+
+        fetch("{{ url_for('simulation.run_simulation') }}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                updateVisualizer(data.evaluation, data.evaluation.evaluated_at);
+            }
+        })
+        .catch(err => alert("Error running custom simulation: " + err));
+    }
+
+    function clearSimHistory() {
+        if (!confirm("Clear all simulation audit events?")) return;
+        fetch("{{ url_for('simulation.clear_simulation_history') }}", {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            alert(data.message);
+            location.reload();
+        });
+    }
+</script>
+{% endblock %}
+

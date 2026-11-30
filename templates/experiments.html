@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}Research Experiment & Benchmarking | Smart Session Guardian{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-cyan); font-weight: 700;">
+            EMPIRICAL SECURITY EVALUATION &bull; ZERO-TRUST BENCHMARK
+        </div>
+        <h1 style="font-size: 1.8rem; font-weight: 800; color: #fff; margin-top: 0.2rem;">
+            Comparative Authentication Research Study
+        </h1>
+        <p style="font-size: 0.9rem; color: var(--text-secondary);">
+            Empirical comparison between Traditional Fixed MFA, Adaptive Zero-Trust MFA, and ML Isolation Forest.
+        </p>
+    </div>
+    <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="runBenchmark()">
+            &#x25B6; Execute Benchmark (N=400)
+        </button>
+        <a href="{{ url_for('experiments.download_csv') }}" class="btn btn-outline btn-sm">
+            &#x1F4BE; Export CSV Metrics
+        </a>
+    </div>
+</div>
+
+<!-- Section 1: Comparative Academic Metrics Table -->
+<div class="cyber-card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">&#x1F4CA; Benchmark Performance Metrics Matrix</h2>
+            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.2rem;">
+                Evaluated against identical multi-dimensional session vectors with zero-leakage test partitioning.
+            </p>
+        </div>
+        <span id="benchmark-status" class="code-pill">Status: Ready</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="cyber-table" id="metrics-table">
+            <thead>
+                <tr>
+                    <th>Architecture Model</th>
+                    <th>Precision</th>
+                    <th>Recall (Detection)</th>
+                    <th>F1-Score</th>
+                    <th>False Pos. Rate (FPR)</th>
+                    <th>OTP Challenge Rate (Friction)</th>
+                    <th>Avg Latency (ms)</th>
+                    <th>Suspicious Blocked</th>
+                </tr>
+            </thead>
+            <tbody id="metrics-tbody">
+                {% if summary %}
+                    {% for row in summary %}
+                        <tr>
+                            <td><strong style="color: #fff;">{{ row.Model }}</strong></td>
+                            <td style="font-family: var(--font-mono); font-weight: 600; color: #38bdf8;">{{ "%.4f"|format(row.Precision) }}</td>
+                            <td style="font-family: var(--font-mono); font-weight: 600; color: #10b981;">{{ "%.4f"|format(row.Recall) }}</td>
+                            <td style="font-family: var(--font-mono); font-weight: 700; color: #f59e0b;">{{ "%.4f"|format(row.F1_Score) }}</td>
+                            <td style="font-family: var(--font-mono); color: {% if row.False_Positive_Rate > 0.15 %}#ef4444{% else %}#10b981{% endif %};">
+                                {{ "%.4f"|format(row.False_Positive_Rate) }}
+                            </td>
+                            <td>
+                                <span class="code-pill" style="color: {% if row.OTP_Challenge_Rate > 0.5 %}#ef4444{% else %}#38bdf8{% endif %}; font-weight: 700;">
+                                    {{ "%.1f"|format(row.OTP_Challenge_Rate * 100) }}%
+                                </span>
+                            </td>
+                            <td style="font-family: var(--font-mono); color: var(--text-secondary);">{{ "%.3f"|format(row.Avg_Latency_ms) }} ms</td>
+                            <td>
+                                <span class="badge-decision {% if row.Suspicious_Blocked > 0 %}badge-block{% else %}badge-allow{% endif %}">
+                                    {{ row.Suspicious_Blocked }}
+                                </span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                            Benchmark results not yet generated. Click "Execute Benchmark" above to begin.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Section 2: Research Comparative Charts -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+    <!-- Chart 1: Detection vs Precision vs F1 -->
+    <div class="cyber-card" style="margin-bottom: 0;">
+        <div class="card-header">
+            <h2 class="card-title">&#x1F4C8; Detection Accuracy & F1 Comparison</h2>
+            <span class="code-pill">Comparative Efficacy</span>
+        </div>
+        <div style="height: 270px; position: relative;">
+            <canvas id="accuracyChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Chart 2: Security vs Friction (Blocked vs Challenge Rate) -->
+    <div class="cyber-card" style="margin-bottom: 0;">
+        <div class="card-header">
+            <h2 class="card-title">&#x2696;&#xFE0F; User Friction vs Security Quarantine</h2>
+            <span class="code-pill">Tradeoff Analysis</span>
+        </div>
+        <div style="height: 270px; position: relative;">
+            <canvas id="frictionChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Section 3: Academic Methodology & Analysis Notes -->
+<div class="cyber-card">
+    <div class="card-header">
+        <h2 class="card-title">&#x1F4DD; Research Methodology & Experimental Insights</h2>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.55;">
+        <div>
+            <h3 style="color: #fff; font-size: 0.95rem; margin-bottom: 0.5rem;">1. Traditional Fixed MFA Limitations</h3>
+            <p>
+                Fixed Multi-Factor Authentication challenges users unconditionally at initial session creation. Once authenticated, subsequent requests are inherently trusted regardless of IP mutations, hardware changes, or abnormal data exfiltration. Consequently, Fixed MFA exhibits an extremely low mid-session threat recall while inflicting high employee friction on legitimate baseline logins.
+            </p>
+        </div>
+        <div>
+            <h3 style="color: #fff; font-size: 0.95rem; margin-bottom: 0.5rem;">2. Adaptive Zero-Trust Efficacy</h3>
+            <p>
+                Smart Session Guardian evaluates session entropy continuously. Baseline requests (0–29) execute seamlessly without user intervention (lowering challenge rate significantly), while elevated anomalies (30–59) trigger step-up cryptographic verification. Severe multi-vector threats (60+) are quarantined instantly, yielding high detection rates and robust precision.
+            </p>
+        </div>
+        <div>
+            <h3 style="color: #fff; font-size: 0.95rem; margin-bottom: 0.5rem;">3. Machine Learning (Isolation Forest) Role</h3>
+            <p>
+                The unsupervised Isolation Forest model detects subtle multi-variate statistical anomalies that simple threshold heuristics might overlook. However, pure ML can exhibit higher false-positive rates on legitimate deviations. The Hybrid ensemble combines explainable deterministic rules with ML anomaly scoring for optimal defense-in-depth.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let accChart = null;
+    let fricChart = null;
+
+    function renderCharts(summary) {
+        const labels = summary.map(s => s.Model);
+        const precision = summary.map(s => s.Precision);
+        const recall = summary.map(s => s.Recall);
+        const f1 = summary.map(s => s.F1_Score);
+        const challengeRate = summary.map(s => (s.OTP_Challenge_Rate * 100));
+        const blocked = summary.map(s => s.Suspicious_Blocked);
+
+        // Chart 1: Accuracy
+        const ctxAcc = document.getElementById("accuracyChart").getContext("2d");
+        if (accChart) accChart.destroy();
+        accChart = new Chart(ctxAcc, {
+            type: "bar",
+            data: {
+                labels: labels,
+                datasets: [
+                    { label: "Precision", data: precision, backgroundColor: "rgba(56, 189, 248, 0.6)" },
+                    { label: "Recall (Detection)", data: recall, backgroundColor: "rgba(16, 185, 129, 0.6)" },
+                    { label: "F1-Score", data: f1, backgroundColor: "rgba(245, 158, 11, 0.7)" }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(51, 65, 85, 0.2)" } },
+                    y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(51, 65, 85, 0.2)" }, min: 0, max: 1.0 }
+                },
+                plugins: {
+                    legend: { labels: { color: "#94a3b8" } }
+                }
+            }
+        });
+
+        // Chart 2: Friction vs Blocked
+        const ctxFric = document.getElementById("frictionChart").getContext("2d");
+        if (fricChart) fricChart.destroy();
+        fricChart = new Chart(ctxFric, {
+            type: "bar",
+            data: {
+                labels: labels,
+                datasets: [
+                    { label: "OTP Friction (% Challenged)", data: challengeRate, backgroundColor: "rgba(239, 68, 68, 0.5)", yAxisID: "y" },
+                    { label: "Requests Blocked", data: blocked, backgroundColor: "rgba(99, 102, 241, 0.8)", yAxisID: "y1" }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { ticks: { color: "#94a3b8" } },
+                    y: { type: "linear", position: "left", title: { display: true, text: "% Challenged", color: "#94a3b8" }, ticks: { color: "#94a3b8" } },
+                    y1: { type: "linear", position: "right", title: { display: true, text: "Blocked Requests", color: "#94a3b8" }, ticks: { color: "#94a3b8" }, grid: { drawOnChartArea: false } }
+                },
+                plugins: {
+                    legend: { labels: { color: "#94a3b8" } }
+                }
+            }
+        });
+    }
+
+    function runBenchmark() {
+        const statusElem = document.getElementById("benchmark-status");
+        statusElem.textContent = "Status: Executing benchmark across 400 vectors...";
+        statusElem.style.color = "#f59e0b";
+
+        fetch("{{ url_for('experiments.run_benchmark_api') }}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: JSON.stringify({ samples: 400 })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                statusElem.textContent = "Status: Benchmark Completed (N=" + data.total_samples + ")";
+                statusElem.style.color = "#10b981";
+
+                // Re-render table
+                const tbody = document.getElementById("metrics-tbody");
+                tbody.innerHTML = "";
+                data.metrics.forEach(row => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td><strong style="color: #fff;">${row.Model}</strong></td>
+                            <td style="font-family: var(--font-mono); font-weight: 600; color: #38bdf8;">${row.Precision.toFixed(4)}</td>
+                            <td style="font-family: var(--font-mono); font-weight: 600; color: #10b981;">${row.Recall.toFixed(4)}</td>
+                            <td style="font-family: var(--font-mono); font-weight: 700; color: #f59e0b;">${row.F1_Score.toFixed(4)}</td>
+                            <td style="font-family: var(--font-mono); color: ${row.False_Positive_Rate > 0.15 ? '#ef4444' : '#10b981'};">${row.False_Positive_Rate.toFixed(4)}</td>
+                            <td><span class="code-pill" style="color: ${row.OTP_Challenge_Rate > 0.5 ? '#ef4444' : '#38bdf8'}; font-weight: 700;">${(row.OTP_Challenge_Rate * 100).toFixed(1)}%</span></td>
+                            <td style="font-family: var(--font-mono); color: var(--text-secondary);">${row.Avg_Latency_ms.toFixed(3)} ms</td>
+                            <td><span class="badge-decision ${row.Suspicious_Blocked > 0 ? 'badge-block' : 'badge-allow'}">${row.Suspicious_Blocked}</span></td>
+                        </tr>
+                    `;
+                });
+
+                renderCharts(data.metrics);
+            }
+        })
+        .catch(err => {
+            statusElem.textContent = "Error: " + err;
+            statusElem.style.color = "#ef4444";
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        {% if summary %}
+            const initialData = {{ summary|tojson }};
+            renderCharts(initialData);
+        {% endif %}
+    });
+</script>
+{% endblock %}
+

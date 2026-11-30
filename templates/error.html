@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}{{ error_title or 'Security Exception' }} | Smart Session Guardian{% endblock %}
+
+{% block content %}
+<div style="max-width: 640px; margin: 3rem auto;">
+    <div class="cyber-card" style="border-color: rgba(239, 68, 68, 0.4); padding: 2.5rem;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <div style="display: inline-flex; width: 64px; height: 64px; background: rgba(239, 68, 68, 0.15); border: 2px solid var(--status-block); border-radius: 50%; align-items: center; justify-content: center; box-shadow: 0 0 24px rgba(239, 68, 68, 0.35); margin-bottom: 1rem;">
+                <span style="font-size: 2rem; color: var(--status-block);">&#x26D4;</span>
+            </div>
+            <div class="badge-decision badge-block" style="margin-bottom: 0.75rem;">
+                ZERO-TRUST POLICY VIOLATION INTERCEPTED
+            </div>
+            <h1 style="font-size: 1.6rem; font-weight: 800; color: #fff;">{{ error_title }}</h1>
+            <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 0.4rem;">
+                {{ error_message or "Your request failed continuous session risk validation and has been quarantined." }}
+            </p>
+        </div>
+
+        {% if evaluation %}
+            <!-- Explainable Risk Details -->
+            <div class="score-display" style="background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 1.25rem; margin-bottom: 1.5rem;">
+                <div class="score-meter" style="border-color: var(--status-block); color: var(--status-block); width: 90px; height: 90px;">
+                    <span class="score-number" style="font-size: 1.8rem;">{{ evaluation.risk_score }}</span>
+                    <span class="score-max">/ 100 RISK</span>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 0.75rem; text-transform: uppercase; color: #ef4444; font-weight: 700; letter-spacing: 0.05em;">
+                        Threat Analysis & Action:
+                    </div>
+                    <div style="font-size: 0.85rem; color: #fff; margin-top: 0.25rem; line-height: 1.4;">
+                        {{ evaluation.recommended_action }}
+                    </div>
+                </div>
+            </div>
+
+            <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1.5rem;">
+                <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; margin-bottom: 0.4rem;">
+                    Detected Threat Signals:
+                </div>
+                {% for s in evaluation.signals %}
+                    <div class="signal-item">
+                        <div class="signal-info">
+                            <span class="signal-name">{{ s.name }}</span>
+                            <span class="signal-detail">{{ s.detail }}</span>
+                        </div>
+                        <span class="signal-weight" style="color: #ef4444;">+{{ s.weight }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45; margin-bottom: 1.5rem;">
+                <strong>Explainable Justification:</strong> {{ evaluation.explanation }}
+            </div>
+        {% endif %}
+
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+            <a href="{{ url_for('employee.dashboard') }}" class="btn btn-outline btn-sm">Return to Safe Area</a>
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-danger btn-sm">Disconnect Session</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

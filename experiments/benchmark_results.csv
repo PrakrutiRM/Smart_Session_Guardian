@@ -1,0 +1,5 @@
+Model,Precision,Recall,F1_Score,False_Positive_Rate,Detection_Rate,OTP_Challenge_Rate,Avg_Latency_ms,Suspicious_Blocked,True_Positives,False_Positives,True_Negatives,False_Negatives,Total_Samples
+Traditional Fixed MFA,0.0645,0.0714,0.0678,0.1686,0.0714,0.155,0.004,0,4,58,286,52,400
+Adaptive Zero-Trust Engine,0.5545,1.0,0.7134,0.1308,1.0,0.115,116.954,55,56,45,299,0,400
+ML Isolation Forest,0.8679,0.8214,0.844,0.0203,0.8214,0.1325,16.39,0,46,7,337,10,400
+Hybrid Adaptive + ML,0.5545,1.0,0.7134,0.1308,1.0,0.1075,0.001,58,56,45,299,0,400

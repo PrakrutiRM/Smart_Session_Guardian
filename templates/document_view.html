@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Protected Cloud Document | Smart Session Guardian{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 2rem auto;">
+    <div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+        <a href="{{ url_for('employee.dashboard') }}" class="btn btn-outline btn-sm">&larr; Return to Documents Vault</a>
+        <span class="badge-sensitivity badge-{{ doc.sensitivity_level|lower }}">
+            SENSITIVITY: {{ doc.sensitivity_level }}
+        </span>
+    </div>
+
+    <!-- Security Cleared Banner -->
+    <div class="alert alert-success" style="display: flex; align-items: center; gap: 0.75rem;">
+        <span style="font-size: 1.4rem;">&#x2705;</span>
+        <div>
+            <strong>Zero-Trust Authorization Verified:</strong>
+            Session continuous risk score evaluated within approved thresholds. Access granted to confidential asset.
+        </div>
+    </div>
+
+    <div class="cyber-card" style="padding: 2.5rem;">
+        <div style="border-bottom: 1px solid var(--border-color); padding-bottom: 1.25rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                <span class="code-pill">{{ doc.file_identifier }}</span>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">Category: {{ doc.category }}</span>
+            </div>
+            <h1 style="font-size: 1.7rem; font-weight: 800; color: #fff; margin-top: 0.6rem;">{{ doc.title }}</h1>
+            <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 0.35rem;">{{ doc.description }}</p>
+        </div>
+
+        {% if cloud_meta %}
+        <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.85rem 1.25rem; margin-bottom: 1.25rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem;">
+            <div>
+                <span style="color: var(--text-muted);">Cloud Storage Bucket:</span>
+                <strong style="color: #38bdf8;">{{ cloud_meta.bucket }}</strong>
+            </div>
+            <div>
+                <span style="color: var(--text-muted);">Cloud Provider:</span>
+                <strong style="color: #fff;">{{ cloud_meta.cloud_provider }}</strong>
+            </div>
+            <div>
+                <span style="color: var(--text-muted);">Envelope Encryption:</span>
+                <strong style="color: #10b981;">{{ cloud_meta.encryption }}</strong>
+            </div>
+        </div>
+        {% endif %}
+
+        <div style="background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: var(--radius-sm); padding: 1.5rem; margin-bottom: 1.5rem;">
+            <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-cyan); font-weight: 700; margin-bottom: 0.75rem;">
+                RESTRICTED CONTENT PAYLOAD
+            </div>
+            <div style="font-family: var(--font-mono); font-size: 0.9rem; color: #e2e8f0; line-height: 1.6; white-space: pre-wrap;">{{ doc.summary_content }}</div>
+        </div>
+
+        <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; font-size: 0.78rem; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center;">
+            <span>Audit Ref: SEC-AUDIT-{{ user.id }}-DOC-{{ doc.id }}</span>
+            <span>Accessor: {{ user.full_name }} ({{ user.email }})</span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

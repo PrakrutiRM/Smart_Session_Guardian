@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: smart-session-guardian
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python run.py
+    healthCheckPath: /
+    envVars:
+      - key: GUARDIAN_SECRET_KEY
+        generateValue: true
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: CLOUD_STORAGE_BUCKET
+        value: guardian-cloud-s3-vault
+

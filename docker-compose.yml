@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  guardian-app:
+    build: .
+    container_name: smart_session_guardian
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - GUARDIAN_SECRET_KEY=zero-trust-cloud-enterprise-secret-key-prod-2026!
+      - GUARDIAN_DB_PATH=/app/database/guardian.db
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./database:/app/database
+      - ./experiments:/app/experiments
+      - ./reports:/app/reports
+
